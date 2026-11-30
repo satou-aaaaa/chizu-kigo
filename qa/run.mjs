@@ -25,8 +25,10 @@ const optsKey = (P) => P.opts.join("/");
   check("記号：id と名前が重ならない・番号が並びどおり", !dupId.length && !dupN.length && SYMS.every((x, i) => x.i === i), dupId.concat(dupN).join(","));
   check("記号：なかまは決めたものだけ・どのなかまにも4つ以上", SYMS.every((x) => CATS[x.c]) && Object.keys(CATS).every((c) => SYMS.filter((x) => x.c === c).length >= 4));
   check("記号：出典は国土地理院のページ（KIDS の各記号か、地図記号一覧）", SYMS.every((x) => /^https:\/\/www\.gsi\.go\.jp\/(KIDS\/map-sign-tizukigou-2022[-a-z0-9]+\.htm|kohokocho\/map-sign-tizukigou-2022-itiran\.html)$/.test(x.url)));
-  const leak = SYMS.filter((x) => !x.alt || x.alt.includes(x.n)).map((x) => x.id);
-  check("記号：読み上げ用の形の説明（alt）があり、名前そのものを言わない", leak.length === 0, leak.join(","));
+  // 自分の名前だけでなく、ほかの記号の名前も入れない（記号さがしで同じ問題の選び肢に並ぶと、読み上げで答えが分かる。
+  // 2026-11-30 自然災害伝承碑「記念碑の記号に…」・電子基準点「三角点と電波塔の…」が、その日の選び肢の組で初めて落ちた）
+  const leak = SYMS.filter((x) => !x.alt || SYMS.some((y) => x.alt.includes(y.n))).map((x) => x.id);
+  check("記号：読み上げ用の形の説明（alt）があり、どの記号の名前も言わない", leak.length === 0, leak.join(","));
   const long = SYMS.filter((x) => x.k.length > 26 || x.note.length > 60 || x.n.length > 12).map((x) => x.id);
   check("文は短く（形のわけ26字・ひとこと60字・名前12字まで）", long.length === 0, long.join(","));
   check("記号の絵は線と点だけ（script・外の画像を入れない）", SYMS.every((x) => x.svg.length > 20 && !/<script|href|url\(|on\w+=/i.test(x.svg)));
