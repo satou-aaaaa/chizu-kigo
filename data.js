@@ -56,7 +56,8 @@
   ];
   // 読み上げ用の形の説明（名前は入れない）。形のわけが無い記号・形のわけが形の説明でない記号・形のわけに名前が入る記号だけ
   const ALT = { shiyakusho: "二重の丸", choson: "丸", byoin: "丸の中に十字", fusha: "棒の上に3枚の羽根", sankaku: "三角の中に点", shiseki: "三角に並んだ3つの黒い点",
-    hakubutsu: "三角の屋根と3本の柱の建物", kinenhi: "上が丸い細長い石と、右の影", entotsu: "細い筒と右の影と、上にけむり", todai: "丸の中に黒い点と、まわりに8本の光", suijun: "四角の中に黒い点", onsen: "おわんの形と、上に3本の湯気" };
+    hakubutsu: "三角の屋根と3本の柱の建物", kinenhi: "上が丸い細長い石と、右の影", entotsu: "細い筒と右の影と、上にけむり", todai: "丸の中に黒い点と、まわりに8本の光", suijun: "四角の中に黒い点", onsen: "おわんの形と、上に3本の湯気",
+    denshohi: "上が丸い細長い石の中に、縦の線", denshikijun: "三角の上に立てた棒と、両側に電波の弧" }; // 形のわけがほかの記号の名前（記念碑・三角点・電波塔）を使うもの。記号さがしの選び肢で答えが分かる（2026-11-30）
   const PAGE = (slug) => (slug ? `https://www.gsi.go.jp/KIDS/map-sign-tizukigou-${slug}.htm` : "https://www.gsi.go.jp/kohokocho/map-sign-tizukigou-2022-itiran.html");
   const SYMS = RAW.map(([id, n, c, k, note, slug, svg], i) => ({ i, id, n, c, k, note, url: PAGE(slug), svg, alt: ALT[id] || k }));
   // 形がよく似ていて、このゲームの絵では見分けにくい組（同じ問題の選び肢に並べない）
