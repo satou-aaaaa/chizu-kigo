@@ -29,6 +29,11 @@ const optsKey = (P) => P.opts.join("/");
   // 2026-11-30 自然災害伝承碑「記念碑の記号に…」・電子基準点「三角点と電波塔の…」が、その日の選び肢の組で初めて落ちた）
   const leak = SYMS.filter((x) => !x.alt || SYMS.some((y) => x.alt.includes(y.n))).map((x) => x.id);
   check("記号：読み上げ用の形の説明（alt）があり、どの記号の名前も言わない", leak.length === 0, leak.join(","));
+  // 形のわけの問題は「〇〇の記号。この形は、何からできた？」と名前を見せるので、正解の形のわけに名前があると読むだけで当たる
+  // （2026-12-04 読み合わせ：博物館「博物館・美術館の建物の形」・灯台「灯台を上から…」など8つ）
+  const bigrams = (w) => Array.from({ length: Math.max(0, w.length - 1) }, (_, i) => w.slice(i, i + 2)).filter((g) => !/[・（）]/.test(g));
+  const giveaway = SYMS.filter((x) => x.k && bigrams(x.n).some((g) => x.k.includes(g))).map((x) => x.id); // 名前の2字のかけらでも見る（噴火口・噴気口「火口と…」。CodeRabbit chizu-kigo#26）
+  check("形のわけに、その記号の名前やその一部（2字）を入れない（名前を見せる問題で答えが分かる）", giveaway.length === 0, giveaway.join(","));
   const long = SYMS.filter((x) => x.k.length > 26 || x.note.length > 60 || x.n.length > 12).map((x) => x.id);
   check("文は短く（形のわけ26字・ひとこと60字・名前12字まで）", long.length === 0, long.join(","));
   check("記号の絵は線と点だけ（script・外の画像を入れない）", SYMS.every((x) => x.svg.length > 20 && !/<script|href|url\(|on\w+=/i.test(x.svg)));
