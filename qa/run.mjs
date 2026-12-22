@@ -40,6 +40,11 @@ const optsKey = (P) => P.opts.join("/");
   check("記号は35以上・今日の5問に使う数（DAILY_N）は記号の数より多くない", SYMS.length >= 35 && G.DAILY_N <= SYMS.length, `${SYMS.length}`);
   check("形のわけの問題にできる記号が25以上", SYMS.filter(G.hasWhy).length >= 25, SYMS.filter(G.hasWhy).length);
   check("よく似た組（PAIRS）はどれも記号にある", G.PAIRS.every((pr) => pr.every((id) => SYMS.some((x) => x.id === id))));
+  { // 国土地理院の絵と食い違えない（病院は盾に十字。○に十字は保健所の記号だった）
+    const by = Object.fromEntries(SYMS.map((x) => [x.id, x]));
+    const hosp = by.byoin?.svg || "", cour = by.saibansho?.svg || "";
+    check("記号の絵：病院は盾の形に十字（○に十字の保健所の形にしない）・裁判所は立て札", /M8 6h24v17L20 35 8 23z/.test(hosp) && !/<circle/.test(hosp) && /M20 5L7 25h26z/.test(cour) && by.byoin.alt.includes("盾"), hosp.slice(0, 60));
+  }
 }
 {
   // 全部の記号×種類で、何通りもの種から作る：答えが1つ・選び肢4つがちがう・似た組を並べない・形のわけの文が重ならない
